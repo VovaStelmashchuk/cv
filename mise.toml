@@ -1,0 +1,37 @@
+[tools]
+node = "24"
+
+[env]
+PORT = "3000"
+POSTGRES_URL = "postgresql://admin:admin@localhost:5433/cv"
+
+[tasks.install]
+description = "Install npm dependencies for all workspaces"
+run = "npm install"
+sources = ["package.json", "*/package.json"]
+outputs = ["node_modules/.package-lock.json"]
+
+[tasks.db]
+description = "Start local Postgres in Docker"
+run = "docker compose -f docker-compose.dev.yml up -d --wait"
+
+[tasks."db:down"]
+description = "Stop local Postgres"
+run = "docker compose -f docker-compose.dev.yml down"
+
+[tasks."db:psql"]
+description = "Open psql against the local database"
+run = "docker compose -f docker-compose.dev.yml exec postgres psql -U admin -d cv"
+
+[tasks.dev]
+description = "Run backend (:3000) and client (:5173) with hot reload"
+depends = ["install", "db"]
+run = "npm run dev"
+
+[tasks.typecheck]
+depends = ["install"]
+run = "npm run typecheck"
+
+[tasks.build]
+depends = ["install"]
+run = "npm run build"
